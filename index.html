@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Amazon Web Crawler Visualizer</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    🕷 CrawlSim<span>.</span>
+    <sub>Amazon URL Web Crawler Visualizer</sub>
+  </div>
+  <span class="badge">No Backend · Simulated Dataset</span>
+</header>
+
+<div class="app">
+
+  <!-- CONTROL PANEL -->
+  <aside class="control-panel">
+
+    <div>
+      <div class="section-title">Algorithm</div>
+      <div class="algo-tabs">
+        <button class="algo-btn active" onclick="setAlgo('bfs')" id="btn-bfs">BFS</button>
+        <button class="algo-btn" onclick="setAlgo('dfs')" id="btn-dfs">DFS</button>
+        <button class="algo-btn" onclick="setAlgo('priority')" id="btn-priority">Priority</button>
+      </div>
+      <div id="algo-desc" class="algo-desc">
+        <strong style="color:var(--amazon-orange)">Breadth-First Search</strong><br>
+        Explores all pages at current depth before going deeper. Finds shortest path.
+        Uses a <em>Queue (FIFO)</em>. Good for discovering site structure level by level.
+      </div>
+    </div>
+
+    <div>
+      <div class="section-title">Configuration</div>
+      <div class="config-row">
+        <label>Crawl Depth Limit: <span class="val" id="depth-val">3</span></label>
+        <input type="range" min="1" max="5" value="3" id="depthSlider"
+          oninput="document.getElementById('depth-val').textContent=this.value">
+      </div>
+      <div class="config-row">
+        <label>Max URLs to Crawl: <span class="val" id="max-val">20</span></label>
+        <input type="range" min="5" max="40" value="20" id="maxSlider"
+          oninput="document.getElementById('max-val').textContent=this.value">
+      </div>
+      <div class="config-row">
+        <label>Speed (ms delay): <span class="val" id="speed-val">400</span>ms</label>
+        <input type="range" min="50" max="1500" step="50" value="400" id="speedSlider"
+          oninput="document.getElementById('speed-val').textContent=this.value">
+      </div>
+      <div class="config-row">
+        <label>Start Category</label>
+        <select id="startCategory">
+          <option value="home">amazon.com (Home)</option>
+          <option value="electronics">Electronics</option>
+          <option value="books">Books</option>
+          <option value="fashion">Fashion</option>
+          <option value="deals">Today's Deals</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="progress-wrap" id="progressWrap" style="display:none">
+      <div class="progress-label">
+        <span>Crawling...</span>
+        <span id="prog-pct">0%</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progFill" style="width:0%"></div>
+      </div>
+    </div>
+
+    <div class="action-btns">
+      <button class="btn btn-primary" id="startBtn" onclick="startCrawl()">▶ Start Crawl</button>
+      <button class="btn btn-secondary" id="pauseBtn" onclick="togglePause()" disabled>⏸ Pause</button>
+      <button class="btn btn-secondary" onclick="resetCrawl()">↺ Reset</button>
+    </div>
+
+    <div>
+      <div class="section-title">Live Stats</div>
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-val" id="s-visited">0</div>
+          <div class="stat-lbl">Visited</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val" id="s-queued">0</div>
+          <div class="stat-lbl">In Queue</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val" id="s-depth">0</div>
+          <div class="stat-lbl">Max Depth</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val" id="s-skipped">0</div>
+          <div class="stat-lbl">Skipped</div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="section-title">Legend</div>
+      <div class="legend">
+        <div class="legend-item">
+          <div class="legend-dot" style="background:#FF9900"></div>Queued / Frontier
+        </div>
+        <div class="legend-item">
+          <div class="legend-dot" style="background:#00a8e1"></div>Currently Processing
+        </div>
+        <div class="legend-item">
+          <div class="legend-dot" style="background:#1aa34a"></div>Visited / Done
+        </div>
+        <div class="legend-item">
+          <div class="legend-dot" style="background:#e53e3e"></div>Skipped (Duplicate / OOB)
+        </div>
+        <div class="legend-item">
+          <div class="legend-dot" style="background:#8957e5"></div>Priority Queue (High)
+        </div>
+        <div class="legend-item">
+          <div class="legend-dot" style="background:#30363d; border:1px solid #8b949e"></div>Undiscovered
+        </div>
+      </div>
+    </div>
+
+  </aside>
+
+  <!-- RIGHT PANEL -->
+  <div class="right-panel">
+    <div class="graph-area">
+      <canvas id="graphCanvas"></canvas>
+      <div class="graph-overlay">
+        <div class="algo-badge" id="algoBadge">BFS</div>
+        <div class="speed-indicator" id="speedInd">400ms / step</div>
+      </div>
+      <div class="tooltip" id="tooltip"></div>
+    </div>
+  </div>
+
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
